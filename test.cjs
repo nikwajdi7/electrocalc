@@ -1,0 +1,17 @@
+const assert=require("node:assert/strict");
+const script=require("node:fs").readFileSync(__dirname+"/index.html","utf8").split("<script>")[1].split("</script>")[0];
+new Function(script);
+const tools=new Function(script.split("const $=")[0]+"return tools")();
+const check=(n,args,expected)=>assert.ok(Math.abs(tools[n][5](args)[0]-expected)<1e-6);
+check(0,[1,400,10,.85],5.888972746);
+check(0,[0,230,10,1],2.3);
+check(2,[0,230,10,1,50,2,0],2);
+check(2,[1,400,10,.8,100,1,.1],1.48956369);
+check(3,[10,.8,1],7.5);
+check(4,[2,5,30,.3],300);
+assert.equal(tools[4][5]([2,5,30,.3])[2],90);
+check(5,[1,100,400],144.3375673);
+check(6,[0,1,250,.8,80],6.25);
+check(7,[2,2,0],2000000);
+for(const [n,args] of [[7,[2,1,4]],[3,[10,.9,.8]],[6,[0,1,230,0,90]]]) assert.equal(typeof tools[n][5](args),"string");
+console.log("13 arithmetic and validation checks passed");
